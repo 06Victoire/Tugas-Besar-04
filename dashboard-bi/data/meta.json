@@ -1,0 +1,1 @@
+{"source":"kaggle.com/datasets/kanakbaghel/sales-analysis-dataset","synthetic":false,"date_min":"2022-11-05","date_max":"2024-11-03","rows":2000,"customers":1000,"products":100,"quality_log":{"orders_raw":2000,"tanggal_tidak_valid_dibuang":0,"duplikat_orderid_dibuang":0,"missing_value_dibuang":0,"order_tanpa_pelanggan_atau_produk":0},"has_gender":true,"has_supplier":true}

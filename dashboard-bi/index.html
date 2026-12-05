@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Penjualan - Business Intelligence</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>Dashboard Kinerja Penjualan</h1>
+      <p class="sub">PT Berkah Oktavia Jaya Slebew (skenario fiktif) &middot; <span id="period-label"></span></p>
+    </div>
+    <div class="top-actions">
+      <button id="theme" class="btn ghost" type="button" aria-label="Ganti tema terang atau gelap">Tema</button>
+    </div>
+  </div>
+  <div id="sample-banner" class="banner" hidden role="status">
+    <strong>DATA CONTOH.</strong> Angka di bawah dibuat sintetis dengan skema yang sama seperti dataset Kaggle. Jalankan <code>python etl/etl.py</code> dengan CSV asli untuk menggantinya.
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Halaman dashboard">
+    <button role="tab" id="tab-overview" aria-controls="view-overview" data-view="overview">1. Ringkasan Eksekutif</button>
+    <button role="tab" id="tab-analytic" aria-controls="view-analytic" data-view="analytic">2. Analisis</button>
+    <button role="tab" id="tab-detail" aria-controls="view-detail" data-view="detail">3. Detail dan Diagnostik</button>
+  </nav>
+  <section class="filters" aria-label="Filter">
+    <label class="f">Tahun
+      <select id="f-year"></select>
+    </label>
+    <fieldset class="f chips" id="f-region"><legend>Wilayah</legend></fieldset>
+    <fieldset class="f chips" id="f-cat"><legend>Kategori produk</legend></fieldset>
+    <label class="f" id="f-gender-wrap">Gender pelanggan
+      <select id="f-gender"></select>
+    </label>
+    <div class="f grow">
+      <div class="active-row" id="active-row" aria-live="polite"></div>
+    </div>
+    <button id="reset" class="btn" type="button">Reset semua filter</button>
+  </section>
+</header>
+
+<main id="main">
+  <section id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="kpis" id="kpis" aria-label="Indikator kinerja utama"></div>
+    <article class="card wide" id="c-trend">
+      <header><h2 class="insight"></h2>
+        <div class="seg" id="metric-seg" role="group" aria-label="Pilih KPI untuk grafik"></div></header>
+      <div class="chart" style="--h:320px"></div>
+      <p class="note">Seret pada grafik untuk memilih periode; klik di luar pilihan untuk menghapus. Garis putus-putus = target P75 historis (hanya total perusahaan). Titik berongga = bulan parsial.</p>
+    </article>
+  </section>
+
+  <section id="view-analytic" role="tabpanel" aria-labelledby="tab-analytic" hidden>
+    <div class="grid2">
+      <article class="card" id="c-region"><header><h2 class="insight"></h2></header>
+        <div class="chart"></div><p class="note">Klik batang untuk memfilter wilayah di semua grafik.</p></article>
+      <article class="card" id="c-drill"><header><h2 class="insight"></h2>
+        <button id="drill-back" class="btn small" type="button" hidden>&lsaquo; Semua kategori</button></header>
+        <div class="chart"></div><p class="note" id="drill-note">Klik kategori untuk drill-down ke produk; klik produk untuk memfilternya.</p></article>
+      <article class="card" id="c-stack"><header><h2 class="insight"></h2></header>
+        <div class="chart"></div><p class="note">Komposisi per wilayah (100%). Klik segmen atau legenda untuk memfilter kategori.</p></article>
+      <article class="card" id="c-hist"><header><h2 class="insight"></h2></header>
+        <div class="chart"></div><p class="note">Distribusi nilai penjualan per transaksi (TotalSales).</p></article>
+      <article class="card wide" id="c-scatter"><header><h2 class="insight"></h2></header>
+        <div class="chart" style="--h:360px"></div><p class="note">Setiap titik adalah satu produk. Klik titik untuk memfilter produk.</p></article>
+    </div>
+  </section>
+
+  <section id="view-detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
+    <article class="card wide" id="c-heat"><header><h2 class="insight"></h2></header>
+      <div class="chart"></div><p class="note">Klik sel untuk fokus ke wilayah dan bulan tersebut. Data yang sama tersedia pada tabel di bawah.</p></article>
+    <article class="card wide" id="c-mtable"><header><h2 class="insight">Capaian bulanan terhadap target</h2></header>
+      <div class="tablewrap" id="mtable" tabindex="0" role="region" aria-label="Tabel capaian bulanan"></div>
+      <p class="note" id="mtable-note"></p></article>
+    <article class="card wide" id="c-ttable"><header><h2 class="insight">Transaksi</h2>
+      <label class="search">Cari <input id="q" type="search" placeholder="ID, produk, wilayah..."></label></header>
+      <div class="tablewrap" id="ttable" tabindex="0" role="region" aria-label="Tabel transaksi"></div>
+      <div class="more"><span id="ttable-count"></span><button id="more" class="btn small" type="button">Tampilkan lebih banyak</button></div></article>
+    <article class="card wide" id="c-dict"><header><h2 class="insight">Kamus KPI</h2></header>
+      <div class="tablewrap" id="dict"></div></article>
+  </section>
+</main>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<footer>Sumber data: Kaggle &ndash; Sales Analysis Dataset (kanakbaghel), 5 Nov 2022 &ndash; 3 Nov 2024; PT Berkah Oktavia Jaya Slebew adalah skenario fiktif. Nama dan email pelanggan tidak diekspor ke dashboard. ETL: <code>etl/etl.py</code> (target P75, 23 bulan penuh Des 2022 &ndash; Okt 2024). Visualisasi: D3.js v7 murni.</footer>
+
+<script src="vendor/d3.v7.9.0.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
