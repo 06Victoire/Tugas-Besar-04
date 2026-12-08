@@ -1,0 +1,16 @@
+{
+  "name": "dashboard-bi-node",
+  "version": "2.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "etl": "node scripts/etl.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "csv-parse": "^6.1.0",
+    "express": "^5.1.0"
+  }
+}

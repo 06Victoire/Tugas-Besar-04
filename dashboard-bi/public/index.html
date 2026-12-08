@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8ff">
+  <title>Dashboard Penjualan BI</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+  <div class="app-shell">
+    <aside class="sidebar glass" aria-label="Navigasi utama">
+      <a class="brand" href="#ringkasan" aria-label="PT Berkah Oktavia Jaya Slebew, ringkasan">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-copy">
+          <strong>Berkah Oktavia</strong>
+          <small>Business Intelligence</small>
+        </span>
+      </a>
+
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="side-nav">
+        <a class="nav-link" href="#ringkasan" data-route="ringkasan" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+          <span>Ringkasan</span>
+        </a>
+        <a class="nav-link" href="#analisis" data-route="analisis">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg>
+          <span>Analisis</span>
+        </a>
+        <a class="nav-link" href="#detail" data-route="detail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>
+          <span>Detail</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="source-note">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Dataset terhubung</span>
+        </div>
+        <button id="theme-toggle" class="theme-button" type="button" aria-label="Ganti tema terang atau gelap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+          <span>Tema</span>
+          <span class="theme-state" id="theme-state">Terang</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="page-eyebrow">OVERVIEW</p>
+          <h1 id="page-title">Ringkasan</h1>
+          <p class="page-description" id="page-description">Pantau kinerja penjualan dan capaian terhadap target.</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="period-pill"><span class="status-dot" aria-hidden="true"></span><span id="period-label">Memuat periode data</span></span>
+          <span class="company-pill">PT Berkah Oktavia Jaya Slebew</span>
+        </div>
+      </header>
+
+      <section class="filter-panel glass" aria-label="Filter dashboard">
+        <div class="filter-heading">
+          <div>
+            <span class="label">FILTER DATA</span>
+            <p>Sesuaikan tampilan dengan kebutuhan analisis.</p>
+          </div>
+          <button id="reset-filter" class="reset-button" type="button">Reset filter</button>
+        </div>
+        <div class="filters">
+          <label>Tahun
+            <select id="year-filter"><option value="all">Semua tahun</option></select>
+          </label>
+          <label>Wilayah
+            <select id="region-filter"><option value="all">Semua wilayah</option></select>
+          </label>
+          <label>Kategori
+            <select id="category-filter"><option value="all">Semua kategori</option></select>
+          </label>
+          <label>Gender
+            <select id="gender-filter"><option value="all">Semua gender</option></select>
+          </label>
+          <label>Kelompok usia
+            <select id="age-filter"><option value="all">Semua usia</option></select>
+          </label>
+          <label>Produk
+            <select id="product-filter"><option value="all">Semua produk</option></select>
+          </label>
+        </div>
+      </section>
+
+      <main id="main">
+        <div id="loading" class="loading glass" role="status">Memuat dashboard...</div>
+        <div id="error" class="error" role="alert" hidden></div>
+
+        <section class="page-view" id="view-ringkasan" aria-labelledby="page-title">
+          <div class="section-intro">
+            <div><span class="label">PERFORMA BISNIS</span><h2>Ikhtisar kinerja</h2></div>
+            <p>Nilai KPI menunjukkan rata-rata per bulan penuh terpilih.</p>
+          </div>
+          <div id="kpi-grid" class="kpi-grid"></div>
+          <div class="overview-grid">
+            <article class="card glass trend-card">
+              <div class="card-head"><div><span class="label">TREN BULANAN</span><h2>Pendapatan dari waktu ke waktu</h2></div><span class="chart-badge">Target P75</span></div>
+              <p id="trend-title" class="insight-line"></p>
+              <div id="trend-chart" class="chart trend-chart"></div>
+            </article>
+            <article class="card glass category-card">
+              <div class="card-head"><div><span class="label">KOMPOSISI PENJUALAN</span><h2>Penjualan berdasarkan kategori</h2></div></div>
+              <p id="category-title" class="insight-line"></p>
+              <div id="category-chart" class="chart category-chart"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-analisis" aria-labelledby="page-title" hidden>
+          <div class="section-intro">
+            <div><span class="label">PELANGGAN & PRODUK</span><h2>Analisis segmen</h2></div>
+            <p>Bandingkan karakteristik pelanggan dan kontribusi produk.</p>
+          </div>
+          <div class="analysis-grid">
+            <article class="card glass"><div class="card-head"><div><span class="label">WILAYAH</span><h2>Penjualan berdasarkan wilayah</h2></div></div><p id="region-title" class="insight-line"></p><div id="region-chart" class="chart"></div></article>
+            <article class="card glass"><div class="card-head"><div><span class="label">GENDER</span><h2>Distribusi gender pelanggan</h2></div></div><p id="gender-title" class="insight-line"></p><div id="gender-chart" class="chart"></div></article>
+            <article class="card glass"><div class="card-head"><div><span class="label">USIA</span><h2>Segmentasi usia pelanggan</h2></div></div><p id="age-title" class="insight-line"></p><div id="age-chart" class="chart"></div></article>
+            <article class="card glass"><div class="card-head"><div><span class="label">FREKUENSI PEMBELIAN</span><h2>Aktivitas transaksi pelanggan</h2></div></div><p id="frequency-title" class="insight-line"></p><div id="frequency-chart" class="chart"></div></article>
+            <article class="card glass wide-card"><div class="card-head"><div><span class="label">PRODUK TERLARIS</span><h2>Produk dengan pendapatan tertinggi</h2></div></div><p id="product-title" class="insight-line"></p><div id="product-chart" class="chart product-chart"></div></article>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-detail" aria-labelledby="page-title" hidden>
+          <div class="section-intro">
+            <div><span class="label">DATA & DIAGNOSTIK</span><h2>Rincian kinerja</h2></div>
+            <p>Data pelanggan dibatasi pada ID dan atribut demografis non-sensitif.</p>
+          </div>
+          <article class="card glass detail-card">
+            <div class="card-head"><div><span class="label">CAPAIAN KPI</span><h2>Kinerja bulanan terhadap target</h2></div></div>
+            <div id="monthly-table" class="table-wrap"></div>
+          </article>
+          <article class="card glass detail-card">
+            <div class="card-head"><div><span class="label">PELANGGAN</span><h2>Ringkasan pelanggan aktif</h2></div></div>
+            <div id="customer-table" class="table-wrap"></div>
+          </article>
+          <article class="card glass detail-card">
+            <div class="card-head"><div><span class="label">KATALOG</span><h2>Rincian produk</h2></div></div>
+            <div id="product-table" class="table-wrap"></div>
+          </article>
+          <article class="card glass detail-card">
+            <div class="card-head">
+              <div><span class="label">TRANSAKSI</span><h2>Rincian pesanan</h2></div>
+              <label class="search">Cari transaksi <input id="search" type="search" placeholder="ID, produk, wilayah..."></label>
+            </div>
+            <div id="transaction-table" class="table-wrap"></div>
+            <div class="table-footer"><span id="transaction-count"></span><button id="load-more" class="secondary" type="button">Tampilkan 50 lagi</button></div>
+          </article>
+          <article class="card glass detail-card">
+            <div class="card-head"><div><span class="label">REFERENSI KPI</span><h2>Kamus KPI dan target historis</h2></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>KPI</th><th>Rumus</th><th>Baseline rata-rata</th><th>Median</th><th>Target P75</th></tr></thead>
+                <tbody id="kpi-dictionary"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+      <footer class="workspace-footer">Sumber data penjualan terintegrasi · Visualisasi D3.js</footer>
+    </div>
+  </div>
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="/vendor/d3.v7.9.0.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
