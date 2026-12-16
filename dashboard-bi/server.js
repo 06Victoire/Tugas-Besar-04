@@ -60,7 +60,7 @@ function monthlyData(rows, denominator) {
       revenue,
       orders,
       units,
-      aov: orders ? revenue / orders : 0,
+      aov: orders ? revenue / orders : null,
       active: denominator ? customers / denominator * 100 : 0,
       partial: dataset.meta.partialMonths.includes(month)
     };

@@ -13,6 +13,11 @@ const locale = d3.formatLocale({ decimal: ",", thousands: ".", grouping: [3], cu
 const formatInt = locale.format(",.0f");
 const formatOne = locale.format(",.1f");
 const formatTwo = locale.format(",.2f");
+function calculateAOV(revenue, orders) {
+  return Number.isFinite(revenue) && Number.isFinite(orders) && orders > 0
+    ? revenue / orders
+    : null;
+}
 const compact = (value) => {
   const abs = Math.abs(value);
   if (abs >= 1e6) return formatOne(value / 1e6) + " jt";
@@ -325,9 +330,10 @@ function renderCategoryChart() {
 
 function renderMonthlyTable() {
   const rows = dashboard.monthly;
-  $("#monthly-table").innerHTML = `<table><thead><tr><th>Bulan</th><th>Pendapatan</th><th>Transaksi</th><th>AOV</th><th>Unit</th><th>Pelanggan aktif</th></tr></thead><tbody>${rows.map((row) =>
-    `<tr><td>${monthName(row.month)}${row.partial ? " (parsial)" : ""}</td><td>${formatInt(row.revenue)}</td><td>${formatInt(row.orders)}</td><td>${formatTwo(row.aov)}</td><td>${formatInt(row.units)}</td><td>${formatOne(row.active)}%</td></tr>`
-  ).join("")}</tbody></table>`;
+  $("#monthly-table").innerHTML = `<table><thead><tr><th>Bulan</th><th>Pendapatan</th><th>Transaksi</th><th>AOV</th><th>Unit</th><th>Pelanggan aktif</th></tr></thead><tbody>${rows.map((row) => {
+    const aov = calculateAOV(row.revenue, row.orders);
+    return `<tr><td>${monthName(row.month)}${row.partial ? " (parsial)" : ""}</td><td>${formatInt(row.revenue)}</td><td>${formatInt(row.orders)}</td><td>${aov !== null ? formatTwo(aov) : "N/A"}</td><td>${formatInt(row.units)}</td><td>${formatOne(row.active)}%</td></tr>`;
+  }).join("")}</tbody></table>`;
   $("#kpi-dictionary").innerHTML = [
     ["Kinerja Pendapatan", "SUM(TotalSales)", "revenue"],
     ["Volume Transaksi", "COUNT(DISTINCT OrderID)", "orders"],

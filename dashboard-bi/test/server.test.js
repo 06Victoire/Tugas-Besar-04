@@ -29,7 +29,10 @@ test("AOV KPI uses filtered transactions including partial months", async (t) =>
   const year2022 = await getDashboard("2022");
   assert.equal(year2022.kpis.aov, 599.96);
   assert.equal(year2022.transactions.some((order) => order.id === 1492), true);
+  assert.equal(year2022.monthly.find((month) => month.month === "2022-11").aov, 599.96);
+  assert.equal(year2022.monthly.find((month) => month.month === "2022-12").aov, null);
 
   const year2023 = await getDashboard("2023");
   assert.equal(year2023.kpis.aov, null);
+  assert.equal(year2023.monthly.every((month) => month.aov === null), true);
 });
