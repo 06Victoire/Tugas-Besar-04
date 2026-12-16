@@ -153,19 +153,26 @@ function renderKpis() {
   grid.innerHTML = Object.entries(metrics).map(([key, metric]) => {
     const value = dashboard.kpis[key];
     const target = dashboard.targets[key].target;
-    const diff = target ? (value / target - 1) * 100 : 0;
-    const status = target
-      ? `${diff >= 0 ? "▲" : "▼"} ${formatOne(Math.abs(diff))}% terhadap target ${metric.format(target)}`
-      : "Target tidak tersedia";
-    return `<article class="kpi glass ${diff >= 0 ? "good-card" : "bad-card"}">
+    const hasValue = Number.isFinite(value);
+    const diff = hasValue && target ? (value / target - 1) * 100 : null;
+    const status = !hasValue
+      ? "Tidak ada transaksi terfilter"
+      : target
+        ? `${diff >= 0 ? "▲" : "▼"} ${formatOne(Math.abs(diff))}% terhadap target ${metric.format(target)}`
+        : "Target tidak tersedia";
+    const cardClass = diff === null ? "" : diff >= 0 ? "good-card" : "bad-card";
+    return `<article class="kpi glass ${cardClass}">
       <span class="kpi-name">${metric.label}</span>
-      <strong class="kpi-value" data-kpi="${key}">${metric.format(0)}</strong>
+      <strong class="kpi-value" data-kpi="${key}">${hasValue ? metric.format(value) : "—"}</strong>
       <span class="kpi-status">${status}</span>
     </article>`;
   }).join("");
   grid.querySelectorAll("[data-kpi]").forEach((element) => {
     const key = element.dataset.kpi;
-    animateCounter(element, key, dashboard.kpis[key], metrics[key].format);
+    const value = dashboard.kpis[key];
+    if (Number.isFinite(value)) {
+      animateCounter(element, key, value, metrics[key].format);
+    }
   });
 }
 

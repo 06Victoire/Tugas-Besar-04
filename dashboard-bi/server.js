@@ -90,10 +90,12 @@ function formatApiDashboard(state) {
   const mean = (key) => useMonthly.length
     ? sum(useMonthly.map((row) => row[key])) / useMonthly.length
     : 0;
+  const filteredRevenue = sum(rows.map((row) => row.sales));
+  const filteredOrders = distinct(rows.map((row) => row.id));
   const kpis = {
     revenue: mean("revenue"),
     orders: mean("orders"),
-    aov: mean("aov"),
+    aov: filteredOrders ? filteredRevenue / filteredOrders : null,
     units: mean("units"),
     active: mean("active")
   };
@@ -224,6 +226,10 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", orders: dataset.orders.length, customers: dataset.customers.length });
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`Dashboard BI tersedia di http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, "127.0.0.1", () => {
+    console.log(`Dashboard BI tersedia di http://localhost:${port}`);
+  });
+}
+
+module.exports = { app };
