@@ -188,7 +188,7 @@ main { min-height: 240px; }
 .kpi-name { display: block; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .kpi-value { display: block; overflow: hidden; margin: 8px 0 3px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 720; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
 .kpi-status { color: var(--muted); font-size: 10px; }
-.overview-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .9fr); gap: 13px; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
 .analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .wide-card { grid-column: 1 / -1; }
 .card { min-width: 0; padding: 17px; border-radius: 16px; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
@@ -198,7 +198,7 @@ main { min-height: 240px; }
 .insight-line { min-height: 18px; margin: 6px 0 0; color: var(--muted); font-size: 11px; }
 .chart { width: 100%; height: 277px; }
 .trend-chart { height: 335px; }
-.category-chart { height: 302px; }
+.category-chart { height: 300px; }
 .product-chart { height: 335px; }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chart text { fill: var(--muted); font-size: 11px; }
@@ -230,7 +230,6 @@ tbody tr:last-child td { border-bottom: 0; }
   .workspace { padding-right: 25px; padding-left: 25px; }
   .filters { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .overview-grid { grid-template-columns: minmax(0, 1.35fr) minmax(270px, .9fr); }
 }
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 215px minmax(0, 1fr); }

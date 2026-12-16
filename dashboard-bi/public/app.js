@@ -316,8 +316,116 @@ function pieChart(selector, titleSelector, data, labelKey, valueKey, filterKey) 
   $(titleSelector).textContent = `${largest[labelKey]} terbanyak (${formatOne(largest[valueKey] / total * 100)}%)`;
 }
 
+const chartColors = ["#2457d6", "#8b5cf6", "#2a9d8f", "#e9c46a", "#e76f51", "#57a6d9"];
+
+function treemapChart(selector, titleSelector, data, labelKey, valueKey) {
+  const validData = data.filter((d) => d[valueKey] > 0);
+  const { group, width, height } = mount(selector, { top: 4, right: 4, bottom: 4, left: 4 });
+  if (!validData.length) {
+    $(titleSelector).textContent = "Tidak ada data";
+    return;
+  }
+  const total = d3.sum(validData, (d) => d[valueKey]);
+  const color = d3.scaleOrdinal(data.map((d) => d[labelKey]), chartColors);
+  const root = d3.hierarchy({ children: validData }).sum((d) => d[valueKey]).sort((a, b) => b.value - a.value);
+  d3.treemap().size([width, height]).paddingInner(3).round(true).tile(d3.treemapSquarify)(root);
+
+  const nodes = group.selectAll("g.tile").data(root.leaves()).join("g")
+    .attr("class", "tile").attr("transform", (d) => `translate(${d.x0},${d.y0})`);
+  const rects = nodes.append("rect")
+    .attr("width", (d) => d.x1 - d.x0).attr("height", (d) => d.y1 - d.y0).attr("rx", 6)
+    .attr("fill", (d) => color(d.data[labelKey]))
+    .attr("opacity", prefersReducedMotion() ? 1 : 0)
+    .on("mousemove", (event, d) => showTooltip(event, d.data[labelKey], [
+      `Penjualan: ${formatInt(d.data[valueKey])}`,
+      `Kontribusi: ${formatOne(d.data[valueKey] / total * 100)}%`
+    ]))
+    .on("mouseleave", hideTooltip);
+  if (!prefersReducedMotion()) rects.transition().duration(500).attr("opacity", 1);
+
+  nodes.each(function (d) {
+    const w = d.x1 - d.x0;
+    const h = d.y1 - d.y0;
+    if (w < 64 || h < 36) return;
+    const g = d3.select(this).append("g").style("pointer-events", "none");
+    g.append("text").attr("x", 10).attr("y", 20)
+      .style("fill", "#fff").style("font-size", "13px").style("font-weight", "700")
+      .text(d.data[labelKey]);
+    g.append("text").attr("x", 10).attr("y", 38)
+      .style("fill", "#fff").style("font-size", "12px").style("opacity", .92)
+      .text(w < 130
+        ? `${formatOne(d.data[valueKey] / total * 100)}%`
+        : `${formatOne(d.data[valueKey] / total * 100)}% · ${compact(d.data[valueKey])}`);
+  });
+  const largest = d3.greatest(validData, (d) => d[valueKey]);
+  $(titleSelector).textContent = `${largest[labelKey]} berkontribusi terbesar (${formatOne(largest[valueKey] / total * 100)}%)`;
+}
+
+function stackedAreaChart(selector, titleSelector, data, keys) {
+  const legendRows = $(selector).clientWidth < 520 ? 2 : 1;
+  const margin = { top: 20 + legendRows * 18, right: 14, bottom: 42, left: 52 };
+  const { svg, group, width, height } = mount(selector, margin);
+  if (!data.length) {
+    $(titleSelector).textContent = "Tidak ada data";
+    return;
+  }
+  const color = d3.scaleOrdinal(keys, chartColors);
+  const series = d3.stack().keys(keys)(data);
+  const x = d3.scalePoint(data.map((d) => d.month), [0, width]);
+  const yMax = d3.max(series, (s) => d3.max(s, (d) => d[1])) || 1;
+  const y = d3.scaleLinear([0, yMax], [height, 0]).nice();
+  addGrid(group, y, width);
+  group.append("g").attr("transform", `translate(0,${height})`)
+    .call(d3.axisBottom(x).tickFormat((d, i) => i % (width < 380 ? 3 : 2) === 0 ? monthName(d).replace(/ 20(\d\d)$/, " '$1") : "").tickSizeOuter(0));
+  group.append("g").call(d3.axisLeft(y).ticks(5).tickFormat(compact));
+
+  const area = d3.area().x((d) => x(d.data.month)).y0((d) => y(d[0])).y1((d) => y(d[1]));
+  const layers = group.selectAll("path.layer").data(series).join("path")
+    .attr("class", "layer").attr("d", area)
+    .attr("fill", (s) => color(s.key)).attr("fill-opacity", .88)
+    .attr("stroke", "var(--surface)").attr("stroke-width", 1);
+  if (!prefersReducedMotion()) layers.attr("opacity", 0).transition().duration(600).attr("opacity", 1);
+
+  // Legend
+  const legend = svg.append("g").attr("transform", `translate(${margin.left},10)`);
+  let lx = 0, ly = 0;
+  keys.forEach((key) => {
+    const itemWidth = key.length * 6.4 + 30;
+    if (lx + itemWidth > width && lx > 0) { lx = 0; ly += 18; }
+    const item = legend.append("g").attr("transform", `translate(${lx},${ly})`);
+    item.append("rect").attr("width", 10).attr("height", 10).attr("rx", 3).attr("fill", color(key));
+    item.append("text").attr("x", 15).attr("y", 9).text(key);
+    lx += itemWidth;
+  });
+
+  // Hover: per-bulan semua kategori
+  const guide = group.append("line").attr("y1", 0).attr("y2", height)
+    .attr("stroke", "var(--axis)").attr("stroke-dasharray", "4 3").attr("visibility", "hidden");
+  const months = data.map((d) => d.month);
+  group.append("rect").attr("width", width).attr("height", height).attr("fill", "transparent")
+    .on("mousemove", (event) => {
+      const [px] = d3.pointer(event);
+      const step = months.length > 1 ? width / (months.length - 1) : width;
+      const d = data[Math.max(0, Math.min(months.length - 1, Math.round(px / step)))];
+      guide.attr("x1", x(d.month)).attr("x2", x(d.month)).attr("visibility", "visible");
+      const sum = d3.sum(keys, (k) => d[k]);
+      showTooltip(event, monthName(d.month), [
+        ...keys.map((k) => `<span style="color:${color(k)}">●</span> ${k}: ${formatInt(d[k])}`),
+        `<b>Total: ${formatInt(sum)}</b>`
+      ]);
+    })
+    .on("mouseleave", () => { guide.attr("visibility", "hidden"); hideTooltip(); });
+
+  const totals = keys.map((k) => ({ key: k, value: d3.sum(data, (d) => d[k]) }));
+  const grand = d3.sum(totals, (d) => d.value);
+  const top = d3.greatest(totals, (d) => d.value);
+  $(titleSelector).textContent = grand > 0
+    ? `${top.key} terbesar (${formatOne(top.value / grand * 100)}%) dari total ${compact(grand)}`
+    : "Tidak ada data";
+}
+
 function renderAnalysis() {
-  horizontalBar("#region-chart", "#region-title", dashboard.regions.map((d) => ({ ...d, value: d.revenue })), "value", "region");
+   treemapChart("#region-chart", "#region-title", dashboard.regions, "region", "revenue");
   pieChart("#gender-chart", "#gender-title", dashboard.genders, "gender", "customers", "gender");
   barChart("#age-chart", "#age-title", dashboard.ages, "age", "customers");
   barChart("#frequency-chart", "#frequency-title", dashboard.frequencies, "band", "customers");
@@ -325,7 +433,7 @@ function renderAnalysis() {
 }
 
 function renderCategoryChart() {
-  horizontalBar("#category-chart", "#category-title", dashboard.categories.map((d) => ({ ...d, value: d.revenue })), "value", "category");
+  stackedAreaChart("#category-chart", "#category-title", dashboard.categoryMonthly, dashboard.categories.map((d) => d.category));
 }
 
 function renderMonthlyTable() {

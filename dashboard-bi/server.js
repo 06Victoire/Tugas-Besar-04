@@ -113,6 +113,15 @@ function formatApiDashboard(state) {
     category.units += row.quantity;
   });
 
+  const categoryMonthMap = new Map(currentMonthly.map((row) => [
+    row.month,
+    { month: row.month, ...Object.fromEntries(dataset.categories.map((category) => [category, 0])) }
+  ]));
+  rows.forEach((row) => {
+    const entry = categoryMonthMap.get(row.month);
+    if (entry) entry[row.category] += row.sales;
+  });
+
   const customerIdsInRows = new Set(rows.map((row) => row.customerId));
   const customerDetailMap = new Map();
   rows.forEach((row) => {
@@ -196,6 +205,7 @@ function formatApiDashboard(state) {
     currentMonthly,
     regions: [...regionMap.values()],
     categories: [...categoryMap.values()],
+    categoryMonthly: [...categoryMonthMap.values()],
     genders: [...genderMap.values()],
     ages: [...ageMap.values()].sort((a, b) => a.age.localeCompare(b.age)),
     frequencies: [...frequencyMap.entries()].map(([band, customers]) => ({ band, customers })).sort((a, b) => a.band.localeCompare(b.band)),
